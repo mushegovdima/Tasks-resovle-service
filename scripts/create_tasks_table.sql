@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS task_status (
     task_id UUID NOT NULL,
     status SMALLINT NOT NULL CHECK (status IN (0, 1, 2, 3)),
     timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    message TEXT NOT NULL DEFAULT '',
+    message TEXT NOT NULL DEFAULT ''
 );
 
 COMMIT;

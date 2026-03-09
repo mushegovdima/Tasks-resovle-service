@@ -23,7 +23,6 @@ type Config struct {
 	KafkaUsername            string        `env:"KAFKA_USERNAME"`
 	KafkaPassword            string        `env:"KAFKA_PASSWORD"`
 	KafkaTasksTopic          string        `env:"KAFKA_TASKS_TOPIC" envDefault:"tasks"`
-	KafkaProcessedTasksTopic string        `env:"KAFKA_PROCESSED_TASKS_TOPIC" envDefault:"processed_tasks"`
 	KafkaConsumerGroup       string        `env:"KAFKA_CONSUMER_GROUP" envDefault:"tasks-workers"`
 	KafkaStatusConsumerGroup string        `env:"KAFKA_STATUS_CONSUMER_GROUP" envDefault:"tasks-status-writer"`
 	KafkaProducerTimeout     time.Duration `env:"KAFKA_PRODUCER_TIMEOUT" envDefault:"10s"`
