@@ -3,13 +3,16 @@ package db
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/mushegovdima/TasksHighLoadService/internal/db/migrations"
 	"github.com/mushegovdima/TasksHighLoadService/internal/models"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect/pgdialect"
 	"github.com/uptrace/bun/driver/pgdriver"
+	"github.com/uptrace/bun/migrate"
 )
 
 type Postgres struct {
@@ -116,4 +119,46 @@ func (p *Postgres) GetTaskStatuses(ctx context.Context, taskID uuid.UUID) (*[]mo
 		}
 	}
 	return &statuses, nil
+}
+
+func (p *Postgres) newMigrator() (*migrate.Migrator, error) {
+	m := migrate.NewMigrator(p.db, migrations.Migrations)
+	return m, m.Init(context.Background())
+}
+
+func (p *Postgres) Migrate(ctx context.Context) (int, error) {
+	migrator, err := p.newMigrator()
+	if err != nil {
+		return 0, err
+	}
+	group, err := migrator.Migrate(ctx)
+	return len(group.Migrations.Applied()), err
+}
+
+func (p *Postgres) Rollback(ctx context.Context) error {
+	migrator, err := p.newMigrator()
+	if err != nil {
+		return err
+	}
+	_, err = migrator.Rollback(ctx)
+	return err
+}
+
+func (p *Postgres) MigrateStatus(ctx context.Context) error {
+	migrator, err := p.newMigrator()
+	if err != nil {
+		return err
+	}
+	ms, err := migrator.MigrationsWithStatus(ctx)
+	if err != nil {
+		return err
+	}
+	for _, m := range ms {
+		state := "pending"
+		if !m.MigratedAt.IsZero() {
+			state = "applied " + m.MigratedAt.Format(time.RFC3339)
+		}
+		fmt.Printf("%-40s %s\n", m.Name, state)
+	}
+	return nil
 }

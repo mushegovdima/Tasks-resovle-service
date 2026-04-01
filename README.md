@@ -153,7 +153,20 @@ Config is loaded from `debug.env` and `.env`.
 
 ## Database Schema
 
-Migration script: `scripts/create_tasks_table.sql`.
+Migrations are managed via [bun/migrate](https://bun.uptrace.dev/guide/migrations.html) and embedded SQL files.
+
+Migration files: `internal/db/migrations/*.up.sql` / `*.down.sql`.
+
+Files are discovered automatically by timestamp prefix (`YYYYMMDDHHMMSS_name.up.sql`).
+
+To add a new migration, create a pair of files:
+
+```
+internal/db/migrations/20260201000000_add_column.up.sql
+internal/db/migrations/20260201000000_add_column.down.sql
+```
+
+Bun tracks applied migrations in `bun_migrations` and `bun_migration_locks` tables (created automatically on first run).
 
 Tables:
 
@@ -179,6 +192,24 @@ kafka-topics.sh --bootstrap-server localhost:9092 --list
 ```
 
 ## Run
+
+Apply migrations (run once before first start or after adding new migrations):
+
+```bash
+go run ./cmd/migrator/main.go up
+```
+
+Check migration status:
+
+```bash
+go run ./cmd/migrator/main.go status
+```
+
+Rollback last migration group:
+
+```bash
+go run ./cmd/migrator/main.go rollback
+```
 
 Run API:
 

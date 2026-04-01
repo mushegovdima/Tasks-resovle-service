@@ -37,6 +37,10 @@ func main() {
 	}
 	defer pg.Close()
 
+	if _, err := pg.Migrate(context.Background()); err != nil {
+		logger.Fatalf("Failed to run migrations: %v", err)
+	}
+
 	// Create and start API server
 	server := api.NewServer(cfg, producer, pg, logger)
 
